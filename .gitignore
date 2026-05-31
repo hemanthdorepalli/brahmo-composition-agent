@@ -1,0 +1,23 @@
+
+# Environment variables
+backend/.env
+.env
+
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/node_modules/
+frontend/.env.local
+frontend/.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
