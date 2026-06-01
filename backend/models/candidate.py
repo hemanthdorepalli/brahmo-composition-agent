@@ -19,6 +19,7 @@ class CandidateNode(BaseModel):
     tokens_full: int
     tokens_compressed: int
     tokens_constraint_only: int
+    patient_id: Optional[str] = None
 
     # Computed during composition — not in DB
     compression_level: str = 'FULL'  # FULL, COMPRESSED, CONSTRAINT_ONLY, OMIT

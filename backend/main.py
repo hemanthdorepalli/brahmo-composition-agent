@@ -69,9 +69,17 @@ def compose(request: ComposeRequest):
         raise HTTPException(status_code=404, detail="Patient not found")
     patient = patient_result.data[0]
 
-    # 3. Fetch all candidate nodes
+    # 3. Fetch nodes — dynamic patient filtering
     nodes_result = supabase.table("candidate_nodes").select("*").execute()
-    nodes = [CandidateNode(**n) for n in nodes_result.data]
+    all_nodes = [CandidateNode(**n) for n in nodes_result.data]
+
+    # Keep node if:
+    # 1. patient_id is None (general hospital rule) OR
+    # 2. patient_id matches current patient
+    nodes = [
+        n for n in all_nodes
+        if n.patient_id is None or n.patient_id == request.patient_id
+    ]
 
     # 4. Assign initial compression based on distance
     nodes = assign_initial_compression(nodes)
@@ -139,14 +147,17 @@ def compose(request: ComposeRequest):
         ]
     }
 
+
 class ChatRequest(BaseModel):
     user_id: str
     patient_id: str
     message: str
     token_budget: int = 4000
 
+
 from fastapi.responses import StreamingResponse
 import json
+
 
 @app.post("/chat")
 def chat(request: ChatRequest):
@@ -162,9 +173,17 @@ def chat(request: ChatRequest):
         raise HTTPException(status_code=404, detail="Patient not found")
     patient = patient_result.data[0]
 
-    # 3. Fetch nodes
+    # 3. Fetch nodes — dynamic patient filtering
     nodes_result = supabase.table("candidate_nodes").select("*").execute()
-    nodes = [CandidateNode(**n) for n in nodes_result.data]
+    all_nodes = [CandidateNode(**n) for n in nodes_result.data]
+
+    # Keep node if:
+    # 1. patient_id is None (general hospital rule) OR
+    # 2. patient_id matches current patient
+    nodes = [
+        n for n in all_nodes
+        if n.patient_id is None or n.patient_id == request.patient_id
+    ]
 
     # 4. Run composition
     nodes = assign_initial_compression(nodes)
@@ -211,7 +230,7 @@ def chat(request: ChatRequest):
                     "content": request.message
                 }
             ],
-            stream=True  # enable streaming
+            stream=True
         )
         for chunk in stream:
             delta = chunk.choices[0].delta.content
